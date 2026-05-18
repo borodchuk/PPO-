@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Облік ЗУ"/>
+<meta name="theme-color" content="#0e1209"/>
+<title>Облік ЗУ — ППО</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0e1209;--bg2:#161c0f;--bg3:#1e2714;--bg4:#263018;
+  --text:#d4e8b0;--text2:#8aaa60;--text3:#556640;
+  --border:#2e3d1c;--border2:#3d5224;
+  --green:#7ab82a;--green-dim:#4a7010;--green-light:#1a2a0a;
+  --blue:#4a9fd4;--red:#d45a4a;--amber:#d4a040;
+  --radius:8px;--radius-lg:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.hdr{background:var(--bg2);border-bottom:0.5px solid var(--border2);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.hdr-radar{width:42px;height:42px;flex-shrink:0}
+.hdr-title{font-size:16px;font-weight:600;color:var(--text);letter-spacing:.3px}
+.hdr-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.tabs{display:flex;border-bottom:0.5px solid var(--border);background:var(--bg2);position:sticky;top:71px;z-index:19}
+.tab{flex:1;padding:11px 4px;font-size:12px;font-weight:600;color:var(--text3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;letter-spacing:.3px;text-transform:uppercase}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-icon{font-size:16px;display:block;margin-bottom:3px}
+.section{padding:16px;flex:1}
+.field{margin-bottom:14px}
+.label{display:block;font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.field select,.field input{width:100%;padding:11px 13px;font-size:16px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg3);color:var(--text);appearance:none;-webkit-appearance:none;color-scheme:dark}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23556640' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-color:var(--bg3);padding-right:36px}
+.field select:focus,.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px #7ab82a18}
+.field input[readonly]{background:var(--bg2);color:var(--green);font-weight:700}
+.ammo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ammo-card{border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:8px 6px 10px;cursor:pointer;background:var(--bg3);transition:border-color .15s,background .15s;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:86px;justify-content:center}
+.ammo-card:active{background:var(--bg4)}
+.ammo-card.selected{border:1.5px solid var(--green);background:var(--green-light)}
+.ammo-card svg{display:block}
+.ammo-card-name{font-size:11px;font-weight:600;text-align:center;color:var(--text2);line-height:1.3;letter-spacing:.1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.remain-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.auto-badge{font-size:10px;color:var(--green);background:var(--green-light);padding:1px 6px;border-radius:4px;margin-left:5px;font-weight:600;border:0.5px solid var(--green-dim)}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#4a7010,#7ab82a);color:#0e1209;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;letter-spacing:.4px;text-transform:uppercase}
+.btn-submit:active{opacity:.85}
+.log-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.log-hdr-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px}
+.btn-csv{padding:7px 13px;font-size:12px;font-weight:600;color:var(--green);background:none;border:0.5px solid var(--green-dim);border-radius:var(--radius);cursor:pointer}
+.entry-card{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:13px 14px;margin-bottom:10px;overflow:hidden;position:relative}
+.ec-bg{position:absolute;right:-4px;top:50%;transform:translateY(-50%);opacity:.07;pointer-events:none}
+.ec-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;gap:8px}
+.ec-unit{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.ec-date{font-size:11px;color:var(--text3);white-space:nowrap}
+.ec-type-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ec-type-badge{font-size:11px;color:var(--green);background:var(--green-light);padding:2px 9px;border-radius:4px;font-weight:600;border:0.5px solid var(--green-dim)}
+.ec-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ec-num{text-align:center;background:var(--bg3);border-radius:var(--radius);padding:8px 4px;border:0.5px solid var(--border)}
+.ec-num-val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.ec-num-lbl{font-size:10px;color:var(--text3);margin-top:2px;font-weight:500;text-transform:uppercase;letter-spacing:.3px}
+.ec-num.received .ec-num-val{color:var(--blue)}
+.ec-num.spent .ec-num-val{color:var(--red)}
+.stock-bar-wrap{margin-top:10px}
+.stock-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.stock-bar-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.stock-bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.ec-note{font-size:12px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border);font-style:italic}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:12px 8px;text-align:center}
+.stat-val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.stat-received .stat-val{color:var(--blue)}
+.stat-spent .stat-val{color:var(--red)}
+.stat-remain .stat-val{color:var(--green)}
+.section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.empty{text-align:center;padding:48px 16px;color:var(--text3)}
+.empty-icon{font-size:44px;margin-bottom:12px;opacity:.5}
+.empty-text{font-size:14px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--green);color:#0e1209;padding:11px 22px;border-radius:var(--radius);font-size:13px;font-weight:700;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;z-index:99;letter-spacing:.3px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hdr">
+  <svg class="hdr-radar" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+    <circle cx="21" cy="21" r="19" stroke="#7ab82a" stroke-width="1"/>
+    <circle cx="21" cy="21" r="13" stroke="#4a7010" stroke-width="0.8" stroke-dasharray="2.5 2"/>
+    <circle cx="21" cy="21" r="6.5" stroke="#4a7010" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <line x1="21" y1="2" x2="21" y2="40" stroke="#4a7010" stroke-width="0.5"/>
+    <line x1="2" y1="21" x2="40" y2="21" stroke="#4a7010" stroke-width="0.5"/>
+    <g style="transform-origin:21px 21px;animation:sweep 3s linear infinite">
+      <line x1="21" y1="21" x2="35" y2="8" stroke="#7ab82a" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <circle cx="29" cy="12" r="2.2" fill="#7ab82a" opacity="0.9"/>
+    <circle cx="14" cy="28" r="1.4" fill="#7ab82a" opacity="0.5"/>
+    <style>@keyframes sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+  </svg>
+  <div>
+    <div class="hdr-title">ОБЛІК ЗУ — ППО</div>
+    <div class="hdr-sub">Щоденний рух засобів ураження</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('form',this)"><span class="tab-icon">＋</span>Внести</button>
+  <button class="tab" onclick="showTab('log',this)"><span class="tab-icon">≡</span>Журнал</button>
+  <button class="tab" onclick="showTab('stats',this)"><span class="tab-icon">▦</span>Зведення</button>
+</div>
+
+<div id="tab-form" class="section">
+  <div class="field">
+    <label class="label">Підрозділ / розрахунок</label>
+    <select id="unit">
+      <option value="">— оберіть розрахунок —</option>
+      <option>1-й розрахунок / 1-а зенітна рота</option>
+      <option>2-й розрахунок / 1-а зенітна рота</option>
+      <option>3-й розрахунок / 1-а зенітна рота</option>
+      <option>1-й розрахунок / 2-а зенітна рота</option>
+      <option>2-й розрахунок / 2-а зенітна рота</option>
+      <option>3-й розрахунок / 2-а зенітна рота</option>
+      <option>1-й розрахунок / 3-а зенітна рота</option>
+      <option>2-й розрахунок / 3-а зенітна рота</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="label">Дата звіту</label>
+    <input type="date" id="rdate"/>
+  </div>
+  <label class="label" style="margin-bottom:8px">Тип засобу ураження</label>
+  <input type="hidden" id="ammo" value=""/>
+  <div class="ammo-grid">
+
+    <!-- ПЗРК -->
+    <div class="ammo-card" onclick="selectAmmo(this,'ПЗРК')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- soldier head -->
+        <circle cx="10" cy="11" r="4.5" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- helmet -->
+        <path d="M5.5,10 Q10,4 14.5,10" fill="#4a7010" stroke="#8aba30" stroke-width="1"/>
+        <!-- body -->
+        <rect x="7" y="15" width="7" height="11" rx="1" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- legs -->
+        <line x1="9" y1="26" x2="7" y2="38" stroke="#7ab82a" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="12" y1="26" x2="14" y2="38" stroke="#7ab82a" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- ground -->
+        <line x1="4" y1="38" x2="32" y2="38" stroke="#3d5224" stroke-width="1"/>
+        <!-- launch tube body -->
+        <rect x="14" y="17" width="44" height="7" rx="3.5" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/>
+        <!-- grip -->
+        <rect x="26" y="24" width="6" height="6" rx="1" fill="#1e2714" stroke="#6a9030" stroke-width="1"/>
+        <!-- nose cone -->
+        <polygon points="58,17.5 64,20.5 58,23.5" fill="#9acc40"/>
+        <!-- exhaust bell -->
+        <path d="M14,17.5 Q10,18.5 10,20.5 Q10,22.5 14,23.5Z" fill="#4a7010" stroke="#6a9030" stroke-width="0.8"/>
+        <!-- seeker dome -->
+        <circle cx="56" cy="20.5" r="2.5" fill="#0e1209" stroke="#8aba30" stroke-width="1"/>
+      </svg>
+      <div class="ammo-card-name">ПЗРК</div>
+    </div>
+
+    <!-- ЗРК малої дальності -->
+    <div class="ammo-card" onclick="selectAmmo(this,'ЗРК малої дальності')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- chassis -->
+        <rect x="3" y="29" width="58" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- wheels -->
+        <circle cx="13" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="13" cy="37" r="2" fill="#2e3d1c"/>
+        <circle cx="33" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="33" cy="37" r="2" fill="#2e3d1c"/>
+        <circle cx="51" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="51" cy="37" r="2" fill="#2e3d1c"/>
+        <!-- cab -->
+        <rect x="3" y="19" width="16" height="12" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- window -->
+        <rect x="6" y="22" width="9" height="6" rx="1" fill="#0e1209" stroke="#4a9fd4" stroke-width="0.8"/>
+        <!-- launcher platform -->
+        <rect x="20" y="22" width="30" height="9" rx="1" fill="#243318" stroke="#7ab82a" stroke-width="1"/>
+        <!-- 4 missiles -->
+        <rect x="24" y="9" width="4" height="15" rx="1.5" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="24,9 26,5 28,9" fill="#7ab82a"/>
+        <rect x="30" y="9" width="4" height="15" rx="1.5" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="30,9 32,5 34,9" fill="#7ab82a"/>
+        <rect x="36" y="9" width="4" height="15" rx="1.5" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="36,9 38,5 40,9" fill="#7ab82a"/>
+        <rect x="42" y="9" width="4" height="15" rx="1.5" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="42,9 44,5 46,9" fill="#7ab82a"/>
+        <!-- radar dish -->
+        <rect x="47" y="16" width="3" height="8" rx="1" fill="#6a9030"/>
+        <path d="M44,16 Q49.5,12 55,16" fill="none" stroke="#8aba30" stroke-width="1.5"/>
+      </svg>
+      <div class="ammo-card-name">ЗРК малої дальності</div>
+    </div>
+
+    <!-- ЗРК середньої дальності -->
+    <div class="ammo-card" onclick="selectAmmo(this,'ЗРК середньої дальності')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- tracks -->
+        <rect x="2" y="31" width="60" height="9" rx="3" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- track rollers -->
+        <circle cx="10" cy="36" r="3.5" fill="#141e0c" stroke="#556640" stroke-width="1"/>
+        <circle cx="20" cy="36" r="3" fill="#141e0c" stroke="#556640" stroke-width="0.8"/>
+        <circle cx="30" cy="36" r="3" fill="#141e0c" stroke="#556640" stroke-width="0.8"/>
+        <circle cx="40" cy="36" r="3" fill="#141e0c" stroke="#556640" stroke-width="0.8"/>
+        <circle cx="54" cy="36" r="3.5" fill="#141e0c" stroke="#556640" stroke-width="1"/>
+        <!-- hull -->
+        <rect x="5" y="22" width="54" height="11" rx="1" fill="#243318" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- turret -->
+        <rect x="20" y="13" width="28" height="12" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.2"/>
+        <!-- 4 large missiles in 2x2 -->
+        <rect x="22" y="3" width="5" height="12" rx="2" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="22,3 24.5,-1 27,3" fill="#7ab82a"/>
+        <rect x="29" y="3" width="5" height="12" rx="2" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="29,3 31.5,-1 34,3" fill="#7ab82a"/>
+        <rect x="36" y="3" width="5" height="12" rx="2" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="36,3 38.5,-1 41,3" fill="#7ab82a"/>
+        <rect x="43" y="3" width="5" height="12" rx="2" fill="#9acc40" stroke="#6a9030" stroke-width="0.8"/>
+        <polygon points="43,3 45.5,-1 48,3" fill="#7ab82a"/>
+      </svg>
+      <div class="ammo-card-name">ЗРК середньої дальності</div>
+    </div>
+
+    <!-- Patriot -->
+    <div class="ammo-card" onclick="selectAmmo(this,'Patriot')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- trailer chassis -->
+        <rect x="4" y="32" width="56" height="6" rx="1" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- trailer wheels (4) -->
+        <circle cx="14" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="14" cy="38" r="1.5" fill="#2e3d1c"/>
+        <circle cx="26" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="26" cy="38" r="1.5" fill="#2e3d1c"/>
+        <circle cx="44" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="44" cy="38" r="1.5" fill="#2e3d1c"/>
+        <circle cx="56" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="56" cy="38" r="1.5" fill="#2e3d1c"/>
+        <!-- support mast -->
+        <rect x="18" y="14" width="4" height="20" rx="1" fill="#3d5224" stroke="#6a9030" stroke-width="1"/>
+        <!-- launcher box (slanted parallelogram - signature Patriot shape) -->
+        <polygon points="22,30 60,18 60,8 22,20" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/>
+        <!-- 4 missile rows inside launcher -->
+        <line x1="24" y1="27" x2="58" y2="15.5" stroke="#9acc40" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="24" y1="23.5" x2="58" y2="12" stroke="#9acc40" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="24" y1="20" x2="58" y2="9" stroke="#9acc40" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+        <line x1="24" y1="16.5" x2="54" y2="7" stroke="#9acc40" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+        <!-- nose cones sticking out -->
+        <polygon points="60,18 64,16 60,8" fill="#7ab82a"/>
+      </svg>
+      <div class="ammo-card-name">Patriot</div>
+    </div>
+
+    <!-- ЗРК великої дальності -->
+    <div class="ammo-card" onclick="selectAmmo(this,'ЗРК великої дальності')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- chassis long truck -->
+        <rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- cab -->
+        <rect x="2" y="18" width="16" height="12" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <rect x="5" y="21" width="9" height="6" rx="1" fill="#0e1209" stroke="#4a9fd4" stroke-width="0.8"/>
+        <!-- wheels -->
+        <circle cx="10" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="10" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="24" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="24" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="42" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="42" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="56" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="56" cy="36" r="2" fill="#2e3d1c"/>
+        <!-- 2 large vertical launch canisters -->
+        <rect x="28" y="3" width="9" height="27" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/>
+        <polygon points="28,3 32.5,-2 37,3" fill="#9acc40"/>
+        <circle cx="32" cy="28" r="2" fill="#4a7010" stroke="#6a9030" stroke-width="0.8"/>
+        <rect x="43" y="5" width="9" height="25" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/>
+        <polygon points="43,5 47.5,0 52,5" fill="#9acc40"/>
+        <circle cx="47" cy="28" r="2" fill="#4a7010" stroke="#6a9030" stroke-width="0.8"/>
+      </svg>
+      <div class="ammo-card-name">ЗРК великої дальності</div>
+    </div>
+
+    <!-- HIMARS -->
+    <div class="ammo-card" onclick="selectAmmo(this,'HIMARS')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- chassis -->
+        <rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- cab (sloped front) -->
+        <polygon points="2,28 2,16 12,14 18,16 18,28" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- windscreen -->
+        <polygon points="4,27 4,19 12,17 16,19 16,27" fill="#0e1209" stroke="#4a9fd4" stroke-width="0.8"/>
+        <!-- 6 wheels (3 axles - characteristic of HIMARS) -->
+        <circle cx="10" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="10" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="26" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="26" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="38" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="38" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="54" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="54" cy="36" r="2" fill="#2e3d1c"/>
+        <!-- rocket pod (boxy M270-style) -->
+        <rect x="20" y="10" width="40" height="20" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/>
+        <!-- 6 rocket ports (2 rows x 3) -->
+        <circle cx="30" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <circle cx="40" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <circle cx="50" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <circle cx="30" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <circle cx="40" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <circle cx="50" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/>
+        <!-- pod elevation arm -->
+        <rect x="19" y="24" width="4" height="6" rx="1" fill="#3d5224" stroke="#6a9030" stroke-width="0.8"/>
+      </svg>
+      <div class="ammo-card-name">HIMARS</div>
+    </div>
+
+    <!-- ЗАК -->
+    <div class="ammo-card" onclick="selectAmmo(this,'ЗАК (артилерійський)')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- chassis -->
+        <rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- wheels -->
+        <circle cx="12" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="12" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="32" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="32" cy="36" r="2" fill="#2e3d1c"/>
+        <circle cx="52" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/>
+        <circle cx="52" cy="36" r="2" fill="#2e3d1c"/>
+        <!-- turret body -->
+        <rect x="20" y="18" width="26" height="12" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.2"/>
+        <!-- turret dome top -->
+        <path d="M20,20 Q33,13 46,20" fill="#243318" stroke="#7ab82a" stroke-width="1.2"/>
+        <!-- twin barrels (pointing upper-right ~45deg) -->
+        <rect x="40" y="9" width="22" height="3.5" rx="1.5" fill="#8aba30" stroke="#6a9030" stroke-width="0.8" transform="rotate(-30 40 10)"/>
+        <rect x="40" y="14" width="22" height="3.5" rx="1.5" fill="#8aba30" stroke="#6a9030" stroke-width="0.8" transform="rotate(-30 40 15)"/>
+        <!-- muzzle brakes -->
+        <rect x="58" y="4" width="4" height="5" rx="1" fill="#9acc40" transform="rotate(-30 60 6)"/>
+        <rect x="58" y="10" width="4" height="5" rx="1" fill="#9acc40" transform="rotate(-30 60 12)"/>
+        <!-- radar -->
+        <rect x="22" y="14" width="3" height="6" rx="1" fill="#6a9030"/>
+        <path d="M19,14 Q23.5,10 28,14" fill="none" stroke="#8aba30" stroke-width="1.2"/>
+      </svg>
+      <div class="ammo-card-name">ЗАК (артилерійський)</div>
+    </div>
+
+    <!-- Інше -->
+    <div class="ammo-card" onclick="selectAmmo(this,'Інше')">
+      <svg viewBox="0 0 64 44" width="62" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="6" width="48" height="32" rx="5" fill="#1e2714" stroke="#4a7010" stroke-width="1.2" stroke-dasharray="4 2.5"/>
+        <text x="32" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#4a7010" font-family="sans-serif">?</text>
+      </svg>
+      <div class="ammo-card-name">Інше</div>
+    </div>
+
+  </div>
+
+  <div class="row2">
+    <div class="field"><label class="label">↓ Прийнято</label><input type="number" id="received" min="0" placeholder="0" oninput="calcRemain()"/></div>
+    <div class="field"><label class="label">⚡ Витрачено</label><input type="number" id="spent" min="0" placeholder="0" oninput="calcRemain()"/></div>
+  </div>
+  <div class="remain-row">
+    <div class="field"><label class="label">Залишок вчора</label><input type="number" id="prev_remain" min="0" placeholder="0" oninput="calcRemain()"/></div>
+    <div class="field"><label class="label">Залишок <span class="auto-badge">авто</span></label><input type="number" id="remain" min="0" placeholder="0" readonly/></div>
+  </div>
+  <div class="field"><label class="label">Примітка</label><input type="text" id="note" placeholder="напр. отримано зі складу №3"/></div>
+  <button class="btn-submit" onclick="submitEntry()">✈ &nbsp;Надіслати звіт</button>
+</div>
+
+<div id="tab-log" class="section" style="display:none">
+  <div class="log-hdr">
+    <span class="log-hdr-title">Записи (<span id="count">0</span>)</span>
+    <button class="btn-csv" onclick="exportCSV()">⬇ CSV</button>
+  </div>
+  <div id="log-list"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Записів поки немає</div></div></div>
+</div>
+
+<div id="tab-stats" class="section" style="display:none">
+  <div class="log-hdr" style="margin-bottom:14px"><span class="log-hdr-title">Зведення за всі записи</span></div>
+  <div class="stat-row">
+    <div class="stat-card stat-received"><div class="stat-val" id="s-recv">0</div><div class="stat-lbl">Прийнято</div></div>
+    <div class="stat-card stat-spent"><div class="stat-val" id="s-spent">0</div><div class="stat-lbl">Витрачено</div></div>
+    <div class="stat-card stat-remain"><div class="stat-val" id="s-remain">0</div><div class="stat-lbl">Залишок</div></div>
+  </div>
+  <div id="stats-breakdown"></div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const entries=[];
+
+// Compact SVG versions for log cards
+const ammoSVGs={
+  'ПЗРК':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><circle cx="10" cy="11" r="4.5" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><path d="M5.5,10 Q10,4 14.5,10" fill="#4a7010" stroke="#8aba30" stroke-width="1"/><rect x="7" y="15" width="7" height="11" rx="1" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><line x1="9" y1="26" x2="7" y2="38" stroke="#7ab82a" stroke-width="1.4" stroke-linecap="round"/><line x1="12" y1="26" x2="14" y2="38" stroke="#7ab82a" stroke-width="1.4" stroke-linecap="round"/><rect x="14" y="17" width="44" height="7" rx="3.5" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/><polygon points="58,17.5 64,20.5 58,23.5" fill="#9acc40"/></svg>`,
+  'ЗРК малої дальності':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="3" y="29" width="58" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="13" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="33" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="51" cy="37" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><rect x="3" y="19" width="16" height="12" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><rect x="20" y="22" width="30" height="9" rx="1" fill="#243318" stroke="#7ab82a" stroke-width="1"/><rect x="24" y="9" width="4" height="15" rx="1.5" fill="#9acc40"/><polygon points="24,9 26,5 28,9" fill="#7ab82a"/><rect x="31" y="9" width="4" height="15" rx="1.5" fill="#9acc40"/><polygon points="31,9 33,5 35,9" fill="#7ab82a"/><rect x="38" y="9" width="4" height="15" rx="1.5" fill="#9acc40"/><polygon points="38,9 40,5 42,9" fill="#7ab82a"/><rect x="45" y="9" width="4" height="15" rx="1.5" fill="#9acc40"/><polygon points="45,9 47,5 49,9" fill="#7ab82a"/></svg>`,
+  'ЗРК середньої дальності':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="2" y="31" width="60" height="9" rx="3" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="10" cy="36" r="3.5" fill="#141e0c" stroke="#556640" stroke-width="1"/><circle cx="54" cy="36" r="3.5" fill="#141e0c" stroke="#556640" stroke-width="1"/><rect x="5" y="22" width="54" height="11" rx="1" fill="#243318" stroke="#7ab82a" stroke-width="1.2"/><rect x="18" y="13" width="28" height="12" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.2"/><rect x="21" y="3" width="5" height="12" rx="2" fill="#9acc40"/><polygon points="21,3 23.5,-1 26,3" fill="#7ab82a"/><rect x="28" y="3" width="5" height="12" rx="2" fill="#9acc40"/><polygon points="28,3 30.5,-1 33,3" fill="#7ab82a"/><rect x="35" y="3" width="5" height="12" rx="2" fill="#9acc40"/><polygon points="35,3 37.5,-1 40,3" fill="#7ab82a"/><rect x="42" y="3" width="5" height="12" rx="2" fill="#9acc40"/><polygon points="42,3 44.5,-1 47,3" fill="#7ab82a"/></svg>`,
+  'Patriot':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="4" y="32" width="56" height="6" rx="1" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="14" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="26" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="44" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="56" cy="38" r="4" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><rect x="18" y="14" width="4" height="20" rx="1" fill="#3d5224" stroke="#6a9030" stroke-width="1"/><polygon points="22,30 60,18 60,8 22,20" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/><line x1="24" y1="27" x2="58" y2="15.5" stroke="#9acc40" stroke-width="2.2" stroke-linecap="round"/><line x1="24" y1="23.5" x2="58" y2="12" stroke="#9acc40" stroke-width="2.2" stroke-linecap="round"/><polygon points="60,18 64,16 60,8" fill="#7ab82a"/></svg>`,
+  'ЗРК великої дальності':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><rect x="2" y="18" width="16" height="12" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="10" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="24" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="50" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><rect x="28" y="3" width="9" height="27" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/><polygon points="28,3 32.5,-2 37,3" fill="#9acc40"/><rect x="43" y="5" width="9" height="25" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/><polygon points="43,5 47.5,0 52,5" fill="#9acc40"/></svg>`,
+  'HIMARS':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><polygon points="2,28 2,16 12,14 18,16 18,28" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="10" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="26" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="38" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="54" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><rect x="20" y="10" width="40" height="20" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.4"/><circle cx="30" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/><circle cx="40" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/><circle cx="50" cy="17" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/><circle cx="30" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/><circle cx="40" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/><circle cx="50" cy="25" r="3" fill="#0e1209" stroke="#9acc40" stroke-width="1.2"/></svg>`,
+  'ЗАК (артилерійський)':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="2" y="28" width="60" height="8" rx="2" fill="#1e2714" stroke="#7ab82a" stroke-width="1.2"/><circle cx="12" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="32" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><circle cx="52" cy="36" r="5" fill="#141e0c" stroke="#7ab82a" stroke-width="1.2"/><rect x="20" y="18" width="26" height="12" rx="2" fill="#1e2714" stroke="#8aba30" stroke-width="1.2"/><path d="M20,20 Q33,13 46,20" fill="#243318" stroke="#7ab82a" stroke-width="1.2"/><rect x="40" y="9" width="22" height="3.5" rx="1.5" fill="#8aba30" stroke="#6a9030" stroke-width="0.8" transform="rotate(-30 40 10)"/><rect x="40" y="14" width="22" height="3.5" rx="1.5" fill="#8aba30" stroke="#6a9030" stroke-width="0.8" transform="rotate(-30 40 15)"/></svg>`,
+  'Інше':`<svg viewBox="0 0 64 44" width="38" height="26" fill="none"><rect x="8" y="6" width="48" height="32" rx="5" fill="#1e2714" stroke="#4a7010" stroke-width="1.2" stroke-dasharray="4 2.5"/><text x="32" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#4a7010" font-family="sans-serif">?</text></svg>`
+};
+
+function today(){return new Date().toISOString().split('T')[0]}
+document.getElementById('rdate').value=today();
+
+function selectAmmo(el,val){document.querySelectorAll('.ammo-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');document.getElementById('ammo').value=val}
+function showTab(name,el){['form','log','stats'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===name?'block':'none'});document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');if(name==='log')renderLog();if(name==='stats')renderStats()}
+function calcRemain(){const p=parseInt(document.getElementById('prev_remain').value)||0,r=parseInt(document.getElementById('received').value)||0,s=parseInt(document.getElementById('spent').value)||0;document.getElementById('remain').value=Math.max(0,p+r-s)}
+function submitEntry(){const unit=document.getElementById('unit').value,ammo=document.getElementById('ammo').value,rdate=document.getElementById('rdate').value;if(!unit||!ammo||!rdate){showToast('Заповніть обов\'язкові поля');return}entries.unshift({id:Date.now(),unit,ammo,date:rdate,received:parseInt(document.getElementById('received').value)||0,spent:parseInt(document.getElementById('spent').value)||0,prev_remain:parseInt(document.getElementById('prev_remain').value)||0,remain:parseInt(document.getElementById('remain').value)||0,note:document.getElementById('note').value,ts:new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})});['received','spent','prev_remain','remain','note'].forEach(id=>document.getElementById(id).value='');document.querySelectorAll('.ammo-card').forEach(c=>c.classList.remove('selected'));document.getElementById('ammo').value='';showToast('✓ Запис збережено')}
+function stockColor(pct){return pct>0.5?'#7ab82a':pct>0.25?'#d4a040':'#d45a4a'}
+function renderLog(){document.getElementById('count').textContent=entries.length;const el=document.getElementById('log-list');if(!entries.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Записів поки немає</div></div>';return}el.innerHTML=entries.map(e=>{const total=e.prev_remain+e.received,pct=total>0?Math.min(e.remain/total,1):0,pctPx=Math.round(pct*100),col=stockColor(pct),svg=ammoSVGs[e.ammo]||ammoSVGs['Інше'];return`<div class="entry-card"><div class="ec-top"><span class="ec-unit">${e.unit.split('/')[0].trim()}</span><span class="ec-date">${e.date} · ${e.ts}</span></div><div class="ec-type-row">${svg}<span class="ec-type-badge">${e.ammo}</span></div><div class="ec-nums"><div class="ec-num received"><div class="ec-num-val">${e.received}</div><div class="ec-num-lbl">прийнято</div></div><div class="ec-num spent"><div class="ec-num-val">${e.spent}</div><div class="ec-num-lbl">витрачено</div></div><div class="ec-num"><div class="ec-num-val" style="color:${col}">${e.remain}</div><div class="ec-num-lbl">залишок</div></div></div><div class="stock-bar-wrap"><div class="stock-bar-lbl"><span>Рівень запасу</span><span style="color:${col}">${pctPx}%</span></div><div class="stock-bar-track"><div class="stock-bar-fill" style="width:${pctPx}%;background:${col}"></div></div></div>${e.note?`<div class="ec-note">// ${e.note}</div>`:''}</div>`}).join('')}
+function renderStats(){const tR=entries.reduce((s,e)=>s+e.received,0),tS=entries.reduce((s,e)=>s+e.spent,0),tRem=entries.length?entries[0].remain:0;document.getElementById('s-recv').textContent=tR;document.getElementById('s-spent').textContent=tS;document.getElementById('s-remain').textContent=tRem;const byAmmo={};entries.forEach(e=>{if(!byAmmo[e.ammo])byAmmo[e.ammo]={received:0,spent:0,remain:0};byAmmo[e.ammo].received+=e.received;byAmmo[e.ammo].spent+=e.spent;byAmmo[e.ammo].remain=e.remain});const bd=document.getElementById('stats-breakdown');if(!Object.keys(byAmmo).length){bd.innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Немає даних</div></div>';return}bd.innerHTML='<div class="section-title">За типом ЗУ</div>'+Object.entries(byAmmo).map(([k,v])=>{const svg=ammoSVGs[k]||ammoSVGs['Інше'];return`<div class="entry-card" style="margin-bottom:8px"><div class="ec-type-row">${svg}<span class="ec-type-badge">${k}</span></div><div class="ec-nums"><div class="ec-num received"><div class="ec-num-val">${v.received}</div><div class="ec-num-lbl">прийнято</div></div><div class="ec-num spent"><div class="ec-num-val">${v.spent}</div><div class="ec-num-lbl">витрачено</div></div><div class="ec-num"><div class="ec-num-val" style="color:var(--green)">${v.remain}</div><div class="ec-num-lbl">залишок</div></div></div></div>`}).join('')}
+function exportCSV(){if(!entries.length){showToast('Немає записів');return}const hdr='Дата,Підрозділ,Тип ЗУ,Прийнято,Витрачено,Залишок,Примітка\n',rows=entries.map(e=>[e.date,`"${e.unit}"`,e.ammo,e.received,e.spent,e.remain,`"${e.note||''}"`].join(',')).join('\n'),blob=new Blob(['\uFEFF'+hdr+rows],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ppo_${today()}.csv`;a.click();URL.revokeObjectURL(url);showToast('CSV завантажено')}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+</script>
+</body>
+</html>
